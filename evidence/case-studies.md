@@ -55,3 +55,12 @@ Real incidents from `agent-log.md` on an anonymized pure-Python deterministic ru
 - **Mechanism:** Transferred post-merge closeout (closing/moving the issue, posting agent-log notes, updating the coordination issue body) to the implementer immediately after merge in the same turn.
 - **Result:** Eliminated the handoff gap between merge and tracker state.
 - **Trade-off:** Slightly lengthens the implementer's final turn after merge approval.
+
+---
+
+### 7. An auditor's "active bug" that was latent
+
+- **Failure:** At M3 closeout, a full-code audit by a second model family reported one finding as an *active* bug — reachable in normal simulation — based on reading the code. Taken at face value, it would have been prioritized as an urgent fix to already-merged code.
+- **Mechanism:** Instead of reasoning about reachability, the planner reproduced it: 360 seeded simulations instrumented to detect the condition. The only apparent occurrence was a legitimate state (an incapacitated entity), not the bug. Triage now requires a reproduction before accepting a severity claim.
+- **Result:** The finding stayed `real` but was reclassified as latent. Closeout audit tally: 6 `real` (4 latent) / 2 `noise` / 0 `rejected`.
+- **Trade-off:** A reproduction costs a seeded batch and a temporary probe; worth it only when the claimed severity would change priority.
