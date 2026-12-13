@@ -17,6 +17,14 @@ Gate complex issues (executable specs, new packages or shared APIs, > ~800 LOC, 
 
 Leaving accepted fixes as prose deltas in a separate "adjustments" comment forces literal implementers to mentally patch two comments — and loading the full issue thread pulls raw `Noise`/`Rejected` findings from the auditor into every turn's context. Updating one canonical plan comment before approval eliminates both split-brain instructions and context pollution.
 
+## Observed results
+
+- **M3 (first milestone with the gate):** 4 plans audited → 28 `real` (+1 `pending` decided by the human) / 2 `noise` / 0 `rejected` / 11 `escaped`. High precision: almost every finding survived adversarial triage.
+- **What escaped:** 9 of the 11 misses were code- or test-level details, later caught by code review. The other 2 were design gaps that only showed up when the aggregate exit metric was actually run — e.g. a probe counted total wins, while wins by the intended objective had dropped to 0%.
+- **Closeout audit of the whole codebase** (same second model family): 6 `real` (4 latent) / 2 `noise` / 0 `rejected`. One finding reported as an "active bug" proved latent once reproduced with 360 seeded simulations; the only apparent trigger was a legitimate state.
+
+**Caveat:** the pre-audit improves plans; it does not replace probing the exit metric with real runs, nor clean-context code review. Triage should also reproduce severity claims rather than reason about them.
+
 ## Trade-offs
 
 - **Human-in-the-loop copy/paste:** deliberately manual (no automated API loop between models) to avoid unbounded ping-pong, extra API dependencies, and silent scope drift.

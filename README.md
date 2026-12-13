@@ -54,17 +54,18 @@ Issue planning (planner model)
 |---|---|
 | [`templates/`](templates/) | Drop-in, domain-agnostic starting files: [`CLAUDE.md`](templates/CLAUDE.md), [`GEMINI.md`](templates/GEMINI.md), [`working-agreement.md`](templates/working-agreement.md), and [`agent-log.md`](templates/agent-log.md). |
 | [`skills/`](skills/) | Parameterized agent skills for [`plan-issue`](skills/plan-issue/SKILL.md), [`audit-plan`](skills/audit-plan/SKILL.md), and [`milestone-gate`](skills/milestone-gate/SKILL.md). |
-| [`patterns/`](patterns/) | Engineering patterns extracted from real failures: [spec-as-code](patterns/spec-as-code.md), [cross-model pre-audit](patterns/cross-model-pre-audit.md), [context budget & handoffs](patterns/context-budget-and-handoffs.md), and [lightweight human review](patterns/lightweight-human-review.md). |
+| [`patterns/`](patterns/) | Engineering patterns extracted from real failures: [spec-as-code](patterns/spec-as-code.md), [cross-model pre-audit](patterns/cross-model-pre-audit.md), [context budget & handoffs](patterns/context-budget-and-handoffs.md), [lightweight human review](patterns/lightweight-human-review.md), and [deterministic golden regression](patterns/deterministic-golden-regression.md). |
 | [`evidence/`](evidence/) | Anonymized [per-milestone metrics](evidence/metrics.md) and concrete [failure → mechanism → result case studies](evidence/case-studies.md). |
 
 ## Snapshot of observed results
 
-From two completed milestones on an anonymized private codebase (a pure-Python turn-based rules engine with deterministic simulation and executable YAML specs):
+From three completed milestones on an anonymized private codebase (a pure-Python turn-based rules engine with deterministic simulation and executable YAML specs):
 
 | Milestone | PRs (`auto`/`assisted`) | Scale added / total | Human time | Median PR → merge | Mid-work stops | `rework` / `escaped-bug` / `spec-tamper` |
 |---|---|---|---|---|---|---|
 | M1 | 24 (23 / 1) | — / — / 217 approved specs | — | — | 6 (5 from plan gaps) | 0 / 0 / 0 |
 | M2 | 12 (12 / 0) | ~16,700 LOC / 2,286 tests / 330 approved specs | ~10 h | ~13 min | 1 | 0 / 0 / 0 |
+| M3 | 13 (11 / 2) + 3 tooling (assisted) | +10,635 / −849 LOC / 2,692 tests / 363 approved specs | ~12 h | ~14 min | 1 | 0 / 0 / 0 |
 
 Full context, caveats, and unmeasured columns are documented in [`evidence/metrics.md`](evidence/metrics.md).
 
