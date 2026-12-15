@@ -42,11 +42,11 @@ Context is re-read on every model turn, so keep it small:
 ## Hard rules
 
 1. **Approved executable specs are immutable.** Human-approved spec files (`status: approved`) are the contract and must never be modified to make code pass. If an approved spec appears wrong, stop and comment on the issue/PR. Agents may write `draft` specs; promoting to `approved` or modifying an approved spec requires an explicit human order naming the spec IDs (recorded in the issue and quoted verbatim in the commit message).
-2. **Never claim something works without running it.** "Tests pass" means you ran them and observed the output.
+2. **Never claim something works without running it.** "Tests pass" means you ran them and observed the output. Never pipe test commands into `| tail` or `| head` without `set -o pipefail` (piping masks non-zero exit codes).
 3. **Ask before adding a dependency.** Justify purpose, alternatives, and license.
 4. **Do not reopen closed decisions (ADRs).** If new evidence invalidates one, propose a superseding ADR.
 5. **No secrets in code or logs.** Keep `.env` gitignored and `.env.example` up to date.
-6. **One task = one branch = one PR.** Target <= ~1,500 changed lines (including tests, excluding lockfiles and fixture data). If a task will clearly exceed that, propose splitting it before coding. Squash merge.
+6. **One task = one branch = one PR.** Target <= ~1,500 changed lines (including tests, excluding lockfiles, generated files, and fixture data). Hard stop: if a task exceeds **1,750 changed lines** (same exclusions), stop and propose splitting before opening a PR. Squash merge.
 7. **Never two agents on the same files.** Parallel work runs in separate git worktrees and separate areas.
 
 ## Engineering conventions
