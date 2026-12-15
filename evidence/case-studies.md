@@ -64,3 +64,30 @@ Real incidents from `agent-log.md` on an anonymized pure-Python deterministic ru
 - **Mechanism:** Instead of reasoning about reachability, the planner reproduced it: 360 seeded simulations instrumented to detect the condition. The only apparent occurrence was a legitimate state (an incapacitated entity), not the bug. Triage now requires a reproduction before accepting a severity claim.
 - **Result:** The finding stayed `real` but was reclassified as latent. Closeout audit tally: 6 `real` (4 latent) / 2 `noise` / 0 `rejected`.
 - **Trade-off:** A reproduction costs a seeded batch and a temporary probe; worth it only when the claimed severity would change priority.
+
+---
+
+### 8. Visual and layout bugs passing full lint, typecheck, unit, and E2E suites
+
+- **Failure:** Across 4 M4 frontend PRs (PixiJS v8 + DOM HUD), 4 severe visual/runtime bugs slipped past `Biome`, strict `tsc`, 117 Vitest tests, and 44 Playwright E2E tests: an unpainted status indicator, badges obscuring HP bars, panels clipped below the fold at `1280×800`, and a `Container.addChild()` runtime crash on an empty layer.
+- **Mechanism:** Added a forced-state screenshot step before opening UI PRs: patch snapshots via Playwright `page.route` to render rare combinations at `1280×800` across both WebGL and Canvas 2D, inspect visually, and discard the temporary binaries before squash-merging.
+- **Result:** All 4 bugs were caught and fixed pre-merge with zero post-merge visual rework.
+- **Trade-off:** Adds 2–3 minutes of visual inspection per UI PR, without the brittleness of pixel-diff snapshot suites.
+
+---
+
+### 9. Measurement-script bugs masquerading as infrastructure spike failures
+
+- **Failure:** During a cross-platform Python packaging spike (Windows + Linux CI without Python installed), the first 3 CI runs failed with apparent No-Go results — including an inflated 230 MB Linux bundle size. All 4 failures turned out to be bugs in the verification script itself (`os.walk` following symlinks and double-counting shared libraries; the process scanner matching its own `check.py`).
+- **Mechanism:** Verified every red metric directly (switching to `lstat` revealed 133 MB) and added a mandatory **negative control** (running the launcher *without* the stdin-EOF watchdog to prove orphan detection actually triggers when broken).
+- **Result:** Turned an apparent No-Go into a clean, credible Go (0 orphans across 20 forced kills per OS, byte-identical deterministic output).
+- **Trade-off:** Requires writing one extra failing-path test per spike harness.
+
+---
+
+### 10. Piped test commands masking failures and soft size limits
+
+- **Failure:** Two minor discipline gaps surfaced in M3–M4: (a) an implementer ran `cmd1 && cmd2 | tail` without `pipefail`, which hid a failing E2E test and let a broken commit get pushed; (b) two PRs (~1,640 and ~1,700 LOC) skipped the stop-and-split rule because the prompt said "clearly exceeds ~1,500 lines" without defining a hard numeric cutoff.
+- **Mechanism:** Prohibited exit-code-masking pipes (`| tail`/`| head` without `set -o pipefail`) in agent instructions and replaced the soft size wording with a concrete numeric stop threshold (`> 1,750` changed lines excluding lockfiles and generated files).
+- **Result:** Removes ambiguity for literal implementer models without adding process overhead.
+- **Trade-off:** None.

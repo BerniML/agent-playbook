@@ -20,10 +20,11 @@ Leaving accepted fixes as prose deltas in a separate "adjustments" comment force
 ## Observed results
 
 - **M3 (first milestone with the gate):** 4 plans audited → 28 `real` (+1 `pending` decided by the human) / 2 `noise` / 0 `rejected` / 11 `escaped`. High precision: almost every finding survived adversarial triage.
-- **What escaped:** 9 of the 11 misses were code- or test-level details, later caught by code review. The other 2 were design gaps that only showed up when the aggregate exit metric was actually run — e.g. a probe counted total wins, while wins by the intended objective had dropped to 0%.
-- **Closeout audit of the whole codebase** (same second model family): 6 `real` (4 latent) / 2 `noise` / 0 `rejected`. One finding reported as an "active bug" proved latent once reproduced with 360 seeded simulations; the only apparent trigger was a legitimate state.
+- **M4 (web client + local HTTP/JSON bridge):** 6 plans audited → **41 `real` / 0 `noise` / 0 `rejected` / 21 `escaped`**. Combined across M3–M4 (10 plans): **69 `real` / 2 `noise` / 0 `rejected`**.
+- **What escaped:** in M3, 9 of 11 misses were code/test details caught by code review and 2 were design gaps visible only when running the aggregate exit metric. In M4, the 21 misses were overwhelmingly runtime/DOM/graphics-library quirks (focus collisions, `1280×800` clipping, PixiJS v8 `addChild()` on empty layers) plus one case of `main` drifting between parallel plans.
+- **Closeout audit of the whole codebase** (same second model family, M3): 6 `real` (4 latent) / 2 `noise` / 0 `rejected`. One finding reported as an "active bug" proved latent once reproduced with 360 seeded simulations; the only apparent trigger was a legitimate state.
 
-**Caveat:** the pre-audit improves plans; it does not replace probing the exit metric with real runs, nor clean-context code review. Triage should also reproduce severity claims rather than reason about them.
+**Caveat:** static plan audits excel at contracts, types, edge cases, and missing consumers, but they do not replace probing the exit metric with real runs, inspecting forced-state UI screenshots, or clean-context code review. When planning issues in parallel, re-check `main` for protocol drift before launching implementation. Triage should also reproduce severity claims rather than reason about them.
 
 ## Trade-offs
 
