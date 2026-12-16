@@ -32,6 +32,7 @@ Before planning, verify:
 - **Dependencies:** never launch implementation until upstream dependencies are merged. Issues touching shared core files run serially.
 - **Already approved:** if the issue already records human approval, skip to Step 4 (after confirming no active PR or branch exists).
 - **Size:** if the change will clearly exceed ~1,500 lines (including tests, excluding lockfiles and data fixtures), propose splitting it first.
+- **Technical uncertainty:** if the plan depends on something that reading the code cannot settle (end-to-end flow, integration, performance, new library), try that part in a scratch copy or ephemeral branch first. Put only verified conclusions and measurements in the plan, then discard the code. If the question is whether to do the work at all, propose a Go/No-Go spike instead of a plan.
 
 ## 2. Publish the plan and draft specs
 
@@ -50,13 +51,15 @@ An implementer following a flawed plan wastes a full cycle. Check whether the is
 - introduces a new package, public module, or API that later issues will build on;
 - exceeds ~800 lines, splits into multiple issues, or touches core invariants / event hooks.
 
-If any criterion matches, state which ones, recommend running `audit-plan` with a second model family **before** approving, and provide this ready-to-paste prompt:
+**Exception:** if a prototype already exercised the plan's uncertain parts, recommend skipping the audit and say what the prototype covered. This does not apply to a new package, public module, or API.
+
+Otherwise, if any criterion matches, state which ones, recommend running `audit-plan` with a second model family **before** approving, and provide this ready-to-paste prompt:
 
 ```text
 Run the audit-plan skill on issue #N of <OWNER>/<REPO>. The plan is in comment <COMMENT_URL>. Treat approved decisions (ADRs or issues: …) as input: do not reopen them unless they contradict primary specs or current code; if open decisions remain in the plan, assume my recommendations as baseline. Beyond the skill axes, check: (1) …; (2) …. Suggest at most 5 high-impact edge cases. Do not modify repository files. Post the report as a single comment on #N titled "Plan audit (<AUDITOR_MODEL>)".
 ```
 
-Points `(1)…(5)` must be concrete, plan-specific risks (not generic skill axes). If no criterion matches, omit the audit prompt.
+Points `(1)…(5)` must be concrete, plan-specific risks (not generic skill axes). If no criterion matches or the exception applies, omit the audit prompt.
 
 ### Audit triage
 
