@@ -22,8 +22,9 @@ Milestone kickoff (auditor model, read-only)
         ▼
 Issue planning (planner model)
   └─ Reads code map + targeted ranges → posts plan + draft specs
+  └─ Technical uncertainty? → throwaway prototype first, only results go in the plan
         │
-        ├─ Simple issue ───────────────────────────────┐
+        ├─ Simple or already prototyped ───────────────┐
         │                                              ▼
         └─ Complex issue (gate) ──▶ Pre-audit (second model family, read-only)
                                       └─ Numbered findings (H1, H2…) + spec double-check
@@ -52,9 +53,9 @@ Issue planning (planner model)
 
 | Directory | Purpose |
 |---|---|
-| [`templates/`](templates/) | Drop-in, domain-agnostic starting files: [`CLAUDE.md`](templates/CLAUDE.md), [`GEMINI.md`](templates/GEMINI.md), [`working-agreement.md`](templates/working-agreement.md), and [`agent-log.md`](templates/agent-log.md). |
+| [`templates/`](templates/) | Drop-in, domain-agnostic starting files: [`CLAUDE.md`](templates/CLAUDE.md), [`GEMINI.md`](templates/GEMINI.md), [`working-agreement.md`](templates/working-agreement.md), [`agent-log.md`](templates/agent-log.md), and [`technical-spike.md`](templates/technical-spike.md) (Go/No-Go). |
 | [`skills/`](skills/) | Parameterized agent skills for [`plan-issue`](skills/plan-issue/SKILL.md), [`audit-plan`](skills/audit-plan/SKILL.md), and [`milestone-gate`](skills/milestone-gate/SKILL.md). |
-| [`patterns/`](patterns/) | Engineering patterns extracted from real failures: [spec-as-code](patterns/spec-as-code.md), [cross-model pre-audit](patterns/cross-model-pre-audit.md), [context budget & handoffs](patterns/context-budget-and-handoffs.md), [lightweight human review](patterns/lightweight-human-review.md), [deterministic golden regression](patterns/deterministic-golden-regression.md), and [visual state verification](patterns/visual-state-verification.md). |
+| [`patterns/`](patterns/) | Engineering patterns extracted from real failures: [spec-as-code](patterns/spec-as-code.md), [throwaway prototype during planning](patterns/throwaway-prototype-planning.md), [cross-model pre-audit](patterns/cross-model-pre-audit.md), [context budget & handoffs](patterns/context-budget-and-handoffs.md), [lightweight human review](patterns/lightweight-human-review.md), [deterministic golden regression](patterns/deterministic-golden-regression.md), and [visual state verification](patterns/visual-state-verification.md). |
 | [`evidence/`](evidence/) | Anonymized [per-milestone metrics](evidence/metrics.md) and concrete [failure → mechanism → result case studies](evidence/case-studies.md). |
 
 ## Snapshot of observed results

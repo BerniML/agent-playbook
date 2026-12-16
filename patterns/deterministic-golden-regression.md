@@ -13,6 +13,7 @@ Refactors, format migrations, and performance work on a deterministic simulator 
 2. **Baseline from a clean `git archive`, not the worktree.** Export `main` to a temporary directory (`git archive main | tar -x -C "$tmp"`) and run the baseline from there. A `spawn`-based process pool re-imports modules from disk in every child, so a baseline launched from the agent's worktree can pick up half-edited code.
 3. **Interleaved A/B with medians for performance.** Alternate baseline and candidate runs (`A B A B A B`), at least 3 of each, and compare the median wall time plus CPU time. Never decide on a single run. Treat differences smaller than the observed run-to-run spread as noise unless CPU time confirms them.
 4. **Freeze the golden set in the plan.** Seeds, scenarios, and the expected outcome ("byte-identical" or "intentionally changed because …") are part of the approved plan, like an executable spec.
+5. **Prove the check can fail.** Alter one recorded run by hand and confirm that the comparison rejects it. Without this negative control, a check that compares nothing also passes.
 
 ## Observed results
 

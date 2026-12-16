@@ -4,6 +4,28 @@
 
 Fast implementer models execute plans literally. In practice, the single highest-cost failure mode is a `spec-gap` in the plan itself: omitted downstream consumers, subtle formula bugs, zero-division edge cases, or import cycles. Asking the same model family to self-review its own plan misses correlated blind spots.
 
+## When to audit and when to skip
+
+| Audit | Skip |
+|---|---|
+| Complex plans with many consumers or edge cases | Small, localized tasks |
+| New contracts, shared APIs, or schemas | Plans whose uncertain parts already ran in a [throwaway prototype](throwaway-prototype-planning.md) |
+| Work that is expensive to redo if the plan is wrong | Questions only execution can answer (rendering, timing, library behavior): prototype those instead |
+
+If a plan matches both columns, a new contract still gets the audit: a prototype exercises one path, while an audit looks for the consumers it did not touch.
+
+## Three structural blind spots
+
+A read-only audit sees the plan and the code at one moment, and runs neither. Cover these another way, however good the auditor is:
+
+| Blind spot | Cover it with |
+|---|---|
+| Visual perception and layout | [Forced-state screenshots](visual-state-verification.md) at the target resolution |
+| Runtime behavior of external APIs and libraries | A [throwaway prototype](throwaway-prototype-planning.md) that runs the real call, including any fix the auditor proposes |
+| Drift of `main` between the audit and the implementation | Comparing the plan with current `main` right before launch, above all when issues are planned in parallel |
+
+Evidence: 69 real findings / 2 noise / 32 escaped across 10 audited plans in 2 milestones. Not every escaped finding belongs to these three groups; the breakdown is in [Observed results](#observed-results).
+
 ## Mechanism
 
 Gate complex issues (executable specs, new packages or shared APIs, > ~800 LOC, issue splits, or core invariant changes) through a four-step loop before human approval:
@@ -24,9 +46,9 @@ Leaving accepted fixes as prose deltas in a separate "adjustments" comment force
 - **What escaped:** in M3, 9 of 11 misses were code/test details caught by code review and 2 were design gaps visible only when running the aggregate exit metric. In M4, the 21 misses were overwhelmingly runtime/DOM/graphics-library quirks (focus collisions, `1280×800` clipping, PixiJS v8 `addChild()` on empty layers) plus one case of `main` drifting between parallel plans.
 - **Closeout audit of the whole codebase** (same second model family, M3): 6 `real` (4 latent) / 2 `noise` / 0 `rejected`. One finding reported as an "active bug" proved latent once reproduced with 360 seeded simulations; the only apparent trigger was a legitimate state.
 
-**Caveat:** static plan audits excel at contracts, types, edge cases, and missing consumers, but they do not replace probing the exit metric with real runs, inspecting forced-state UI screenshots, or clean-context code review. When planning issues in parallel, re-check `main` for protocol drift before launching implementation. Triage should also reproduce severity claims rather than reason about them.
+**Caveat:** static plan audits excel at contracts, types, edge cases, and missing consumers, but beyond the [three blind spots](#three-structural-blind-spots) they do not replace probing the exit metric with real runs or clean-context code review. Triage should also reproduce severity claims rather than reason about them.
 
 ## Trade-offs
 
 - **Human-in-the-loop copy/paste:** deliberately manual (no automated API loop between models) to avoid unbounded ping-pong, extra API dependencies, and silent scope drift.
-- **Only pays off on complex plans:** skipping the gate on small, localized issues prevents unnecessary latency. Measuring `real / noise / escaped` per milestone lets you tighten or drop the gate based on evidence.
+- **Only pays off on some plans:** see [when to audit and when to skip](#when-to-audit-and-when-to-skip). Measuring `real / noise / escaped` per milestone lets you tighten or drop the gate based on evidence.

@@ -67,6 +67,14 @@ Context is re-read on every model turn, so keep it small:
 
 - Keep core branch coverage >= <TARGET_PCT>% (enforced in CI; run fast subset locally while iterating and full suite once on push).
 
+### Verify in the real output channel
+
+Green lint, types, unit tests, and E2E do not prove correctness when the defect is only visible somewhere else. Before opening the PR, check the channel where the change is actually observed, and report what you did and did not check:
+
+- **UI / visual:** look at screenshots of forced states (inject synthetic state or intercept the network) at the target resolution, `<TARGET_VIEWPORT>`.
+- **Performance:** compare interleaved A/B runs (`A B A B A B`) by median. Never decide on a single measurement or run benchmarks in parallel.
+- **Validators / parsers / replays:** run a negative control. Corrupt the input by hand and confirm that the check fails.
+
 ## Git and PRs
 
 - `main` is always green. Branch prefixes: `feat/`, `fix/`, `test/`, `docs/`, `refactor/`, `chore/`.
